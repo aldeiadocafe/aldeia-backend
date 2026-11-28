@@ -121,7 +121,9 @@ router.post("/activateDraft", async(req, res) => {
                     empresa:    evento.empresa,
                     usuario:    evento.usuario,
                     tipoEvento: evento.tipoEvento,
-                    dia:        evento.dia                    
+                    dia:        evento.dia,
+                    dataAtivacao:       new Date(),
+                    usuarioAtivacao:    usuarioAtivacao,
                 }},
                 upsert: true
             }

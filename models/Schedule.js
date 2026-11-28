@@ -13,7 +13,12 @@ const scheduleSchema = new mongoose.Schema({
                     type:       mongoose.Schema.Types.ObjectId,
                     ref:        "TypeEvent",
                 },
-    dia:        { type: Date},
+    dia:                { type: Date},
+    dataAtivacao:       { type: Date },
+    usuarioAtivacao:    {
+                            type:       mongoose.Schema.Types.ObjectId,
+                            ref:        "User",
+                        },
 });
 
 module.exports = mongoose.model("Schedule", scheduleSchema);
