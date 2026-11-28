@@ -56,8 +56,8 @@ router.get('/', async(req, res) => {
                                 .populate([
                                     { path: "inventory"},
                                     { path: "item"},
-                                    { path: 'usuarioCriacao',   select: 'nome email'},
-                                    { path: 'usuarioAlteracao', select: 'nome email'}
+                                    { path: 'usuarioCriacao',   select: 'login email nome'},
+                                    { path: 'usuarioAlteracao', select: 'login email nome'}
                                 ])
                                 .sort({inventory: 1,
                                        item: 1
@@ -77,8 +77,8 @@ router.get("/:id", async (req, res) => {
                                 .populate([
                                     { path: "inventory"},
                                     { path: "item"},
-                                    { path: 'usuarioCriacao',   select: 'nome email'},
-                                    { path: 'usuarioAlteracao', select: 'nome email'}
+                                    { path: 'usuarioCriacao',   select: 'login email nome'},
+                                    { path: 'usuarioAlteracao', select: 'login email nome'}
                                 ])
 
 

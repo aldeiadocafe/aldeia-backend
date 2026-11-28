@@ -108,8 +108,8 @@ router.get('/', async(req, res) => {
                                         .find(filter)
                                         .populate([
                                             { path: "inventory" },
-                                            { path: 'usuarioCriacao',   select: 'nome email'},
-                                            { path: 'usuarioAlteracao', select: 'nome email'}
+                                            { path: 'usuarioCriacao',   select: 'login email nome'},
+                                            { path: 'usuarioAlteracao', select: 'login email nome'}
                                         ])
                                         .sort({inventory: 1,
                                                local: 1});
@@ -136,8 +136,8 @@ router.get("/:id", async (req, res) => {
     const placesInventory = await PlacesInventory.findById(req.params.id)
                                                 .populate([
                                                     { path: "inventory" },
-                                                    { path: 'usuarioCriacao',   select: 'nome email'},
-                                                    { path: 'usuarioAlteracao', select: 'nome email'}
+                                                    { path: 'usuarioCriacao',   select: 'login email nome'},
+                                                    { path: 'usuarioAlteracao', select: 'login email nome'}
                                                 ])
 
     if (!placesInventory) {

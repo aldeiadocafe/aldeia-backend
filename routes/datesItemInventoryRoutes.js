@@ -94,8 +94,8 @@ router.get('/', async(req, res) => {
     const datesItemList = await DatesItemInventory.find(filter)
                                 .populate([
                                     { path: "itemsInventory", match: matchCondition },
-                                    { path: 'usuarioCriacao',   select: 'nome email'},
-                                    { path: 'usuarioAlteracao', select: 'nome email'}
+                                    { path: 'usuarioCriacao',   select: 'login email nome'},
+                                    { path: 'usuarioAlteracao', select: 'login email nome'}
                                 ])
                                 .sort({itemsInventory: 1,
                                        dataValidade: 1
@@ -116,8 +116,8 @@ router.get("/:id", async (req, res) => {
     const datesItem = await DatesItemInventory.findById(req.params.id)
                                             .populate(
                                                 { path: "itemsInventory", match: matchCondition },
-                                                { path: 'usuarioCriacao',   select: 'nome email'},
-                                                { path: 'usuarioAlteracao', select: 'nome email'}
+                                                { path: 'usuarioCriacao',   select: 'login email nome'},
+                                                { path: 'usuarioAlteracao', select: 'login email nome'}
                                             )
 
     if (!datesItem) {

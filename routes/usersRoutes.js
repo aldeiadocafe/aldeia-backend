@@ -16,6 +16,7 @@ router.post("/", async(req, res) => {
     let user = new User({
         email:              req.body.email.toUpperCase(),
         nome:               req.body.nome.toUpperCase(),
+        login:              req.body.login.toUpperCase(),
         senha:              hashedPassword,
         telefone:           req.body.telefone,
         situacao:           req.body.situacao ? req.body.situacao.toUpperCase() : 'ATIVO',
@@ -30,8 +31,8 @@ router.post("/", async(req, res) => {
     });
 
     //Verificar se já existe
-    const userVerifica = await User.find({nome: req.body.nome});
-    if(userVerifica.length != 0) return res.status(404).send("Nome já cadastrado!");
+    const userVerifica = await User.find({login: req.body.login});
+    if(userVerifica.length != 0) return res.status(404).send("Login já cadastrado!");
 
     user = await user.save();
 
@@ -46,17 +47,17 @@ router.get('/', async(req, res) => {
 
     await connectDB()
 
-    const { email, nome } = req.query; // Pega os parâmetros da URL
+    const { email, login } = req.query; // Pega os parâmetros da URL
     const filter = {};
 
     if (email)  filter.email    = email.toUpperCase();
-    if (nome)   filter.nome     = nome.toUpperCase();
+    if (login)  filter.login    = login.toUpperCase();
 
     const userList = await User.find(filter)
                                .populate([
                                    { path: "empresas" },
-                                   { path: 'usuarioCriacao',   select: 'nome email'},
-                                   { path: 'usuarioAlteracao', select: 'nome email'},
+                                   { path: 'usuarioCriacao',   select: 'login email nome'},
+                                   { path: 'usuarioAlteracao', select: 'login email nome'},
                                ])
                                 .sort({nome: 1})
     if(userList.length === 0) {
@@ -75,8 +76,8 @@ router.get("/:id", async (req, res) => {
     const user = await User.findById(req.params.id)
                             .populate([
                                 { path: "empresas" },
-                                { path: 'usuarioCriacao',   select: 'nome email'},
-                                { path: 'usuarioAlteracao', select: 'nome email'}
+                                { path: 'usuarioCriacao',   select: 'login email nome'},
+                                { path: 'usuarioAlteracao', select: 'login email nome'}
                             ])
 
 
@@ -92,9 +93,9 @@ router.put("/:id", async(req, res) => {
     await connectDB()
 
     //Verificar se já existe
-    const userVerifica = await User.find({nome: req.body.nome});
+    const userVerifica = await User.find({login: req.body.login});
     if(userVerifica.length != 0 && userVerifica[0]._id.toString() !== req.params.id) {
-        return res.status(404).send("Nome já cadastrado!");
+        return res.status(404).send("Login já cadastrado!");
     }
 
     const updateData = req.body;
@@ -103,6 +104,7 @@ router.put("/:id", async(req, res) => {
     updateData.usuarioAlteracao = req.body.usuarioAlteracao
 
     if (req.body.email)             updateData.email            = req.body.email.toUpperCase();
+    if (req.body.login)             updateData.login            = req.body.login.toUpperCase();
     if (req.body.nome)              updateData.nome             = req.body.nome.toUpperCase();
     if (req.body.telefone)          updateData.telefone         = req.body.telefone;
     if (req.body.situacao)          updateData.situacao         = req.body.situacao.toUpperCase();

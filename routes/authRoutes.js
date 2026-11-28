@@ -8,18 +8,18 @@ const router = express.Router();
 
 router.post("/", async (req, res) => {
 
-  const { nome, senha } = req.body;
+  const { login, senha } = req.body;
 
   let user
   
   //Verifica se é usuario Admin
-  if (nome.toUpperCase() === process.env.ADMIN_NOME
+  if (login.toUpperCase() === process.env.ADMIN_LOGIN
       && senha === process.env.ADMIN_PASSWORD) {
 
     try{ 
 
       //Se não existir, cria registro user
-      user = await User.findOne({ nome: nome.toUpperCase() });
+      user = await User.findOne({ login: login.toUpperCase() });
 
       if (!user) {
 
@@ -27,8 +27,9 @@ router.post("/", async (req, res) => {
         const hashedPassword = await bcrypt.hash(req.body.senha, 10);
 
         let user = new User({
-            nome:       nome.toUpperCase(),
-            email:      nome.toUpperCase(),
+            nome:       login.toUpperCase(),
+            login:      login.toUpperCase(),
+            email:      login.toUpperCase(),
             senha:      hashedPassword,
             situacao:   'ATIVO',
             permission: ['ALL']
@@ -54,11 +55,11 @@ router.post("/", async (req, res) => {
   } else {
 
     // 1. Verificar se usuário existe no MongoDB
-    user = await User.findOne({ nome: nome.toUpperCase().trim() })
+    user = await User.findOne({ login: login.toUpperCase().trim() })
                     .populate([
                         { path: "empresas", select: 'nome' },
-                        { path: 'usuarioCriacao',   select: 'nome email'},
-                        { path: 'usuarioAlteracao', select: 'nome email'},
+                        { path: 'usuarioCriacao',   select: 'login email nome'},
+                        { path: 'usuarioAlteracao', select: 'login email nome'},
                     ])
     if (!user) return res.status(400).json({ message: 'Usuário inválido' });
 
@@ -76,7 +77,7 @@ router.post("/", async (req, res) => {
                           { expiresIn: '1h' });
   
   // 4. Enviar token
-//  res.header('auth-token', token).json({ token, user: { id: user._id, nome: user.nome } });
+//  res.header('auth-token', token).json({ token, user: { id: user._id, login: user.login } });
   res.header('auth-token', token).json({ token, user });
 
 });

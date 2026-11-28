@@ -41,8 +41,8 @@ router.get('/', async(req, res) => {
     
     const unitList = await Unit.find(filter)
                             .populate([
-                                { path: 'usuarioCriacao',   select: 'nome email'},
-                                { path: 'usuarioAlteracao', select: 'nome email'}
+                                { path: 'usuarioCriacao',   select: 'login email nome'},
+                                { path: 'usuarioAlteracao', select: 'login email nome'}
                             ])
                             .sort({unidade: 1});
 
@@ -64,8 +64,8 @@ router.get("/:id", async (req, res) => {
     await connectDB()
     const unit = await Unit.findById(req.params.id)
                             .populate([
-                                { path: 'usuarioCriacao',   select: 'nome email'},
-                                { path: 'usuarioAlteracao', select: 'nome email'}
+                                { path: 'usuarioCriacao',   select: 'login email nome'},
+                                { path: 'usuarioAlteracao', select: 'login email nome'}
                             ])
 
 

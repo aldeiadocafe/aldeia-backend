@@ -65,8 +65,8 @@ router.get('/', async(req, res) => {
     const shoppingList = await Shopping.find(filter)                            
                             .populate([
                                 { path: "empresas" },
-                                { path: 'usuarioSolicitacao', select: 'nome email'},
-                                { path: 'usuarioCompra'     , select: 'nome email'}
+                                { path: 'usuarioSolicitacao', select: 'login email nome'},
+                                { path: 'usuarioCompra'     , select: 'login email nome'}
                             ])
 
     if (shoppingList.length === 0) {
@@ -84,8 +84,8 @@ router.get("/:id", async (req, res) => {
     const shopping = await Shopping.findById(req.params.id)
                             .populate([
                                 { path: "empresas"},
-                                { path: 'usuarioSolicitacao', select: 'nome email'},
-                                { path: 'usuarioCompra'     , select: 'nome email'}
+                                { path: 'usuarioSolicitacao', select: 'login email nome'},
+                                { path: 'usuarioCompra'     , select: 'login email nome'}
                             ])
 
 
