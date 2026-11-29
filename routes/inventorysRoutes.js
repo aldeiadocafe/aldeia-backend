@@ -39,7 +39,11 @@ router.post("/", async(req, res) => {
         const inventVerifica = await Inventory.find(filter);
         if(inventVerifica.length > 0 ) {
 
-            return res.status(404).send("Existe Inventário/Total com essa data!");
+//            return res.status(404).send("Existe Inventário/Total com essa data!");
+            return res.status(404).json({
+                success: false,
+                message: "Existe Inventário/Total com essa data!"
+            });
 
         } 
 
@@ -462,7 +466,11 @@ router.put("/:id", async(req, res) => {
         const inventVerifica = await Inventory.find(filter);
         if(inventVerifica.length > 0) {
 
-            return res.status(404).send("Existe Inventário/Total com essa data!");
+//            return res.status(404).send("Existe Inventário/Total com essa data!");
+            return res.status(404).json({
+                success: false,
+                message: "Existe Inventário/Total com essa data!"
+            });
 
         } 
 

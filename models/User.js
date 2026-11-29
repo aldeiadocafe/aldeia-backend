@@ -12,6 +12,8 @@ const userSchema = new mongoose.Schema({
         ref: 'Company'
     }],
     permissions:        [{ type: String }],
+    horarioTrabalho:    [{ type: String}],
+    horarioIntervalo:   [{ type: String}],
     valeTransporte:     { type: Number},
     valeRefeicao:       { type: Number},
     visualizarEscalas:  { type: Boolean},

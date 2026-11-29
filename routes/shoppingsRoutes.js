@@ -13,7 +13,12 @@ router.post("/", async (req, res) => {
     await connectDB()
 
     const user = await User.findById(req.body.usuarioSolicitacao);
-    if (!user) return res.status(404).send('Usuário de Solicitação Inválido!');
+    if (!user) 
+//        return res.status(404).send('Usuário de Solicitação Inválido!');
+        return res.status(404).json({
+            success: false,
+            message: "Usuário de Solicitação inválido!"
+        });
 
     let shoppings = new Shopping({
         empresas:           req.body.empresas,
@@ -105,14 +110,24 @@ router.put("/:id", async(req, res) => {
     if (req.body.usuarioCompra) {
 
         const user = await User.findById(req.body.usuarioCompra._id);
-        if (!user) return res.status(404).send('Usuário de Compra Inválido!');
+        if (!user) 
+//            return res.status(404).send('Usuário de Compra Inválido!');
+            return res.status(404).json({
+                success: false,
+                message: "Usuário de Compra inválido!"
+            });
 
     }
 
     if (req.body.usuarioEliminacao) {
 
         const user = await User.findById(req.body.usuarioEliminacao._id);
-        if (!user) return res.status(404).send('Usuário de Eliminação Inválido!');
+        if (!user) 
+//            return res.status(404).send('Usuário de Eliminação Inválido!');
+            return res.status(404).json({
+                success: false,
+                message: "Usuário de Eliminação inválido!"
+            });
 
     }
 

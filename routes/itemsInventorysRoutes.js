@@ -11,10 +11,21 @@ const Item = require("../models/Item");
 router.post("/", async (req, res) => {
 
     const inventory = await Inventory.findById(req.body.inventory);
-    if (!inventory) return res.status(404).send('Inventário Inválido!');
+    if (!inventory) 
+//        return res.status(404).send('Inventário Inválido!');
+        return res.status(404).json({
+            success: false,
+            message: "Inventário inválido!"
+        });
 
     const item = await Item.findById(req.body.item);
-    if (!item) return res.status(404).send('Item Inválido!');
+    if (!item) 
+//        return res.status(404).send('Item Inválido!');
+        return res.status(404).json({
+            success: false,
+            message: "Item inválido!"
+        });
+
 
     // Verifica se já existe para esse item
     const filter = {}

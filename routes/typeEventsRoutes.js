@@ -18,7 +18,12 @@ router.post("/", async(req, res) => {
 
     //Verificar se já existe a unidade
     const typeEventVerifica = await TypeEvent.find({tipoEvento: req.body.tipoEvento});    
-    if(typeEventVerifica.length != 0) return res.status(404).send("Tipo de Evento já cadastrado!");
+    if(typeEventVerifica.length != 0) 
+//        return res.status(404).send("Tipo de Evento já cadastrado!");
+        return res.status(404).json({
+            success: false,
+            message: "Tipo de Evento já cadastrado!"
+        });
 
     typeEvent = await typeEvent.save();
 
@@ -71,7 +76,12 @@ router.put("/:id", async(req, res) => {
     const typeEventVerifica = await TypeEvent.find({tipoEvento: req.body.tipoEvento})
     if(typeEventVerifica.length != 0 &&
         typeEventVerifica[0]._id.toString() !== req.params.id
-    ) return res.status(404).send("Tipo de Evento já cadastrado!");
+    ) 
+//        return res.status(404).send("Tipo de Evento já cadastrado!");
+        return res.status(404).json({
+            success: false,
+            message: "Tipo de Evento já cadastrado!"
+        });
 
     const typeEvent = await TypeEvent.findByIdAndUpdate(req.params.id,
         {

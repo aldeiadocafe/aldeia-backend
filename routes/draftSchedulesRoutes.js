@@ -26,7 +26,13 @@ router.post("/", async(req, res) => {
     const draftVerifica = await DraftSchedule.find(
         {empresa: req.body.empresa, usuario: req.body.usuario, dia:     req.body.dia}
     );
-    if(draftVerifica.length != 0) return res.status(404).send("Rascunho já cadastrada");
+    if(draftVerifica.length != 0) 
+//        return res.status(404).send("Rascunho já cadastrada");
+        return res.status(404).json({
+            success: false,
+            message: "Rascunho já cadastrado!"
+        });
+
 
     draft = await draft.save();
 
@@ -50,7 +56,12 @@ router.post("/activateDraft", async(req, res) => {
         const { eventos, usuarioAtivacao } = req.body
 
         if (!Array.isArray(eventos)) {
-            return res.status(404).json({ message: 'O corpo da requisição deve ser um array' });
+//            return res.status(404).json({ message: 'O corpo da requisição deve ser um array' });
+            return res.status(404).json({
+                success: false,
+                message: "O corpo da requisição deve ser um array"
+            });
+
         }
 
         // 1. Extrair empresas únicas do array para evitar buscas repetidas

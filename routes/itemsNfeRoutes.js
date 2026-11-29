@@ -10,7 +10,12 @@ const Nfe = require("../models/Nfe");
 router.post("/", async (req, res) => {
 
     const nfe = await Nfe.findById(req.body.nfe);
-    if (!nfe) return res.status(404).send('Nota Fiscal inválida!');
+    if (!nfe) 
+//        return res.status(404).send('Nota Fiscal inválida!');
+        return res.status(404).json({
+            success: false,
+            message: "Nota Fiscal inválida!"
+        });
 
     let itemsNfe = new ItemsNfe({
         nfe:            req.body.nfe,

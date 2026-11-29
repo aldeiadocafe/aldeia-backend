@@ -20,7 +20,12 @@ router.post("/", async(req, res) => {
 
     //  Verificar se existe Inventory
     const inventory = await Inventory.findById(placesInventory.inventory)
-    if (!inventory) return res.status(404).send("Inventário não localizado!")
+    if (!inventory) 
+//        return res.status(404).send("Inventário não localizado!")
+        return res.status(404).json({
+            success: false,
+            message: "Inventário não localizado!"
+        });
 
     // Verifica se já existe Inventário/Local
     const filter = {}
@@ -171,8 +176,13 @@ router.put("/:id", async(req, res) => {
 router.delete("/:id", async (req, res) => {
 
     //  Verificar se existe Contagem
-    const countPlaces = await CountPlaces.find({placesInventory: req.params.id})    
-    if (countPlaces.length > 0) return res.status(404).send("Existe Contagem para essa localização!")
+    const countPlacesEmUso = await CountPlaces.exists({placesInventory: req.params.id})    
+    if (countPlacesEmUso) 
+//        return res.status(404).send("Existe Contagem para essa localização!")
+        return res.status(404).json({
+            success: false,
+            message: "Existe Contagem para essa localização!"
+        });
 
     PlacesInventory.findByIdAndDelete(req.params.id)
         .then((placesInventory) => {

@@ -10,7 +10,12 @@ const DatesItemInventory = require("../models/DatesItemInventory")
 router.post("/", async (req, res) => {
 
     const itemsInventory = await ItemsInventory.findById(req.body.itemsInventory);
-    if (!itemsInventory) return res.status(404).send('Item de Inventário Inválido!');
+    if (!itemsInventory) 
+//        return res.status(404).send('Item de Inventário Inválido!');
+        return res.status(404).json({
+            success: false,
+            message: "Item de Inventário inválido!!"
+        });
 
     // Verifica se já existe para esse item/data de validade    
     const filter = {}
@@ -23,7 +28,12 @@ router.post("/", async (req, res) => {
     const datesItemList = await DatesItemInventory.find(filter)
 
     if (datesItemList.length > 0) 
-        return res.status(404).json({message: "Item/Data de Validade já cadastrado!"})
+//        return res.status(404).json({message: "Item/Data de Validade já cadastrado!"})
+        return res.status(404).json({
+            success: false,
+            message: "Item/Data de Validade já cadastrado!"
+        });
+
 
     let datesItem = new DatesItemInventory({
         itemsInventory: req.body.itemsInventory,
@@ -102,7 +112,12 @@ router.get('/', async(req, res) => {
                                 })
 
     if (datesItemList.length === 0) {
-        return res.status(404).json({message: "Item/Data Validade não encontrado!"})
+//        return res.status(404).json({message: "Item/Data Validade não encontrado!"})
+        return res.status(404).json({
+            success: false,
+            message: "Item/Data Validade não encontrado!"
+        });
+
     }
 
     //Remover item nulo
@@ -121,7 +136,12 @@ router.get("/:id", async (req, res) => {
                                             )
 
     if (!datesItem) {
-        return res.status(404).json({message: "Item/Data de Validade com Id não encontrado!"})        
+//        return res.status(404).json({message: "Item/Data de Validade com Id não encontrado!"})        
+        return res.status(404).json({
+            success: false,
+            message: "Item/Data de Validade com ID não encontrado!"
+        });
+
     }
 
     return res.status(200).send(datesItem);

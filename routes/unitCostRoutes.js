@@ -25,11 +25,21 @@ router.post("/", async(req, res) => {
     if ( req.body.item   )  filter.item       = req.body.item
 
     let unitCostList = await UnitCost.find(filter)
-    if(unitCostList.length != 0) return res.status(404).send("Custo Unitário para este Item/Empresa já cadastrado!");
+    if(unitCostList.length != 0) 
+//        return res.status(404).send("Custo Unitário para este Item/Empresa já cadastrado!");
+        return res.status(404).json({
+            success: false,
+            message: "Custo Unitário para este Item/Empresa já cadastrado!"
+        });
 
     //  Verificar se existe Empresa
     const empresa = await Company.findById(unitCost.empresa)
-    if (!empresa) return res.status(404).send("Empresa não localizada!")
+    if (!empresa) 
+//        return res.status(404).send("Empresa não localizada!")
+        return res.status(404).json({
+            success: false,
+            message: "Empresa não localizada!"
+        });
 
     //  Verificar se existe Item
     const item = await Item.findById(unitCost.item)

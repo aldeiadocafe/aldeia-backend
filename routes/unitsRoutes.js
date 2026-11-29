@@ -19,7 +19,12 @@ router.post("/", async(req, res) => {
 
     //Verificar se já existe a unidade
     const unitVerifica = await Unit.find({unidade: req.body.unidade});
-    if(unitVerifica.length != 0) return res.status(404).send("Unidade já cadastrada!");
+    if(unitVerifica.length != 0) 
+//        return res.status(404).send("Unidade já cadastrada!");
+        return res.status(404).json({
+            success: false,
+            message: "Unidade já cadastrada!"
+        });
 
     unit = await unit.save();
 
@@ -97,11 +102,20 @@ router.put("/:id", async(req, res) => {
 
 });
 
-router.delete("/:id", (req, res) => {
+router.delete("/:id", async (req, res) => {
 
-    //Verificar se a unidade está sendo utilizada em algum produto
-    const item =  Item.find({unit: req.params.id});
-    if(item.length != 0) return res.status(404).send("Existe Item com essa unidade!");
+
+    const { id } = req.params
+    // Verifica se existe pelo menos 1 item usando essa unidade
+    const unidadeEmUso = await Item.exists({unit: id});       
+    if(unidadeEmUso) {
+        
+//        return res.status(404).send("Existe Item com essa unidade!");
+        return res.status(404).json({
+            success: false,
+            message: `Existe Item com essa unidade!`
+        });
+    }
 
     Unit.findByIdAndDelete(req.params.id)
         .then((unit) => {

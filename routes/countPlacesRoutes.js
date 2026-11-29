@@ -108,11 +108,23 @@ router.post("/", async(req, res) => {
 
     //  Verificar se existe Inventory
     const placesInventory = await PlacesInventory.findById(countPlaces.placesInventory)
-    if (!placesInventory) return res.status(404).send("Local de Inventário não localizado!")
+    if (!placesInventory) 
+//        return res.status(404).send("Local de Inventário não localizado!")
+        return res.status(404).json({
+            success: false,
+            message: "Local de Inventário não localizado!"
+        });
+
 
     //  Verificar se existe Item
     const item = await Item.findById(req.body.item)
-    if (!item) return res.status(404).send("Item não localizado!")
+    if (!item) 
+//        return res.status(404).send("Item não localizado!")
+        return res.status(404).json({
+            success: false,
+            message: "Item não localizado!"
+        });
+
 
     //Iniciar sessao
     const session = await mongoose.startSession()
@@ -202,7 +214,11 @@ router.get('/', async(req, res) => {
 
     if(countPlacesList.length === 0) {
 
-        return res.status(404).json({message: "Contagem de Local/Item não localizado!"});        
+//        return res.status(404).json({message: "Contagem de Local/Item não localizado!"});        
+        return res.status(404).json({
+            success: false,
+            message: "Contagem de Local/Item não localizado!"
+        });
 
     };
 
@@ -222,7 +238,12 @@ router.get("/:id", async (req, res) => {
 
 
     if (!countPlaces) {
-        return res.status(404).json({message: "Contagem Local/Item com Id não encontrado."});        
+//        return res.status(404).json({message: "Contagem Local/Item com Id não encontrado."});        
+        return res.status(404).json({
+            success: false,
+            message: "Contagem Local/Item com ID não encontrado!"
+        });
+
     };
     return res.status(200).send(countPlaces);
 

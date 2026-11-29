@@ -30,11 +30,23 @@ router.post("/", async(req, res) => {
 
     //Verificar se já existe a unidade
     const companyVerifica = await Company.find({cnpj: req.body.cnpj});
-    if(companyVerifica.length != 0) return res.status(404).send("CNPJ já cadastrada!");
+    if(companyVerifica.length != 0) 
+//        return res.status(404).send("CNPJ já cadastrada!");
+        return res.status(404).json({
+            success: false,
+            message: "CNPJ já encontrado."
+        });
+
 
     company = await company.save();
 
-    if(!company) return res.status(400).send("Empresa não pode ser criada!");
+    if(!company) 
+//        return res.status(400).send("Empresa não pode ser criada!");
+        return res.status(404).json({
+            success: false,
+            message: "Empresa não pode ser criada."
+        });
+
 
     res.send(company);
 });
@@ -60,7 +72,10 @@ router.get('/', async(req, res) => {
 
     if(companyList.length === 0) {
 
-        return res.status(404).json({message: "Empresa não encontrada."});
+        return res.status(404).json({
+            success: false,
+            message: "Empresa não encontrada."
+        });
 
     };
 
@@ -79,7 +94,12 @@ router.get("/:id", async (req, res) => {
 
 
     if (!company) {
-        return res.status(404).json({message: "Empresa com Id não encontrado."});        
+//        return res.status(404).json({message: "Empresa com Id não encontrado."});        
+        return res.status(404).json({
+            success: false,
+            message: "Empresa com ID não encontrado."
+        });
+
     };
     return res.status(200).send(company);
 

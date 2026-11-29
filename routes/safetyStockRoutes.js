@@ -25,15 +25,30 @@ router.post("/", async(req, res) => {
     if ( req.body.item   )  filter.item       = req.body.item
 
     let safetyStockList = await SafetyStock.find(filter)
-    if(safetyStockList.length != 0) return res.status(404).send("Estoque de Segurança para este Item/Empresa já cadastrado!");
+    if(safetyStockList.length != 0) 
+//        return res.status(404).send("Estoque de Segurança para este Item/Empresa já cadastrado!");
+        return res.status(404).json({
+            success: false,
+            message: "Estoque de Segurança para este Item/Empresa já cadastrado!"
+        });
 
     //  Verificar se existe Empresa
     const empresa = await Company.findById(safety.empresa)
-    if (!empresa) return res.status(404).send("Empresa não localizada!")
+    if (!empresa) 
+//        return res.status(404).send("Empresa não localizada!")
+        return res.status(404).json({
+            success: false,
+            message: "Empresa não localizada!"
+        });
 
     //  Verificar se existe Item
     const item = await Item.findById(safety.item)
-    if (!item) return res.status(404).send("Item não localizado!")
+    if (!item) 
+//        return res.status(404).send("Item não localizado!")
+        return res.status(404).json({
+            success: false,
+            message: "Item não localizado!"
+        });
 
     //Iniciar sessao
     const session = await mongoose.startSession()

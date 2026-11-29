@@ -22,6 +22,8 @@ router.post("/", async(req, res) => {
         situacao:           req.body.situacao ? req.body.situacao.toUpperCase() : 'ATIVO',
         empresas:           req.body.empresas,
         permissions:        req.body.permissions,
+        horarioTrabalho:    req.body.horarioTrabalho,
+        horarioIntervalo:   req.body.horarioIntervalo,
         valeTransporte:     req.body.valeTransporte,
         valeRefeicao:       req.body.valeRefeicao,
         visualizarEscalas:  req.body.visualizarEscalas,
@@ -32,7 +34,12 @@ router.post("/", async(req, res) => {
 
     //Verificar se já existe
     const userVerifica = await User.find({login: req.body.login});
-    if(userVerifica.length != 0) return res.status(404).send("Login já cadastrado!");
+    if(userVerifica.length != 0) 
+//        return res.status(404).send("Login já cadastrado!");
+        return res.status(404).json({
+            success: false,
+            message: "Login já cadastrado!"
+        });
 
     user = await user.save();
 
@@ -62,7 +69,11 @@ router.get('/', async(req, res) => {
                                 .sort({nome: 1})
     if(userList.length === 0) {
 
-        return res.status(404).json({message: "Usuario não encontrado."});        
+//        return res.status(404).json({message: "Usuario não encontrado."});        
+        return res.status(404).json({
+            success: false,
+            message: "Usuário não encontrado."
+        });
 
     };
 
@@ -82,7 +93,12 @@ router.get("/:id", async (req, res) => {
 
 
     if (!user) {
-        return res.status(404).json({message: "Usuário com Id não encontrado."});        
+//        return res.status(404).json({message: "Usuário com Id não encontrado."});        
+        return res.status(404).json({
+            success: false,
+            message: "Usuário com ID não encontrado."
+        });
+
     };
     return res.status(200).send(user);
 
@@ -95,7 +111,11 @@ router.put("/:id", async(req, res) => {
     //Verificar se já existe
     const userVerifica = await User.find({login: req.body.login});
     if(userVerifica.length != 0 && userVerifica[0]._id.toString() !== req.params.id) {
-        return res.status(404).send("Login já cadastrado!");
+//        return res.status(404).send("Login já cadastrado!");
+        return res.status(404).json({
+            success: false,
+            message: "Login já cadastrado."
+        });
     }
 
     const updateData = req.body;
@@ -110,6 +130,8 @@ router.put("/:id", async(req, res) => {
     if (req.body.situacao)          updateData.situacao         = req.body.situacao.toUpperCase();
     if (req.body.empresas)          updateData.empresas         = req.body.empresas;   
     if (req.body.permisisons)       updateData.permissions      = req.body.permissions;   
+    if (req.body.horarioTrabalho)   updateData.horarioTrabalho  = req.body.horarioTrabalho;
+    if (req.body.horarioIntervalo)  updateData.horarioIntervalo = req.body.horarioIntervalo;
     if (req.body.valeTransporte)    updateData.valeTransporte   = req.body.valeTransporte
     if (req.body.valeRefeicao)      updateData.valeRefeicao     = req.body.valeRefeicao
     if (req.body.visualizarEscalas) updateData.visualizarEscalas= req.body.visualizarEscalas

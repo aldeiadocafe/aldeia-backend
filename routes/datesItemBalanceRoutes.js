@@ -10,7 +10,12 @@ const DatesItemBalance  = require("../models/DatesItemBalance")
 router.post("/", async (req, res) => {
 
     const stockBalance = await StockBalance.findById(req.body.stockBalance);
-    if (!stockBalance) return res.status(404).send('Item não localizado!');
+    if (!stockBalance) 
+//        return res.status(404).send('Item não localizado!');
+        return res.status(404).json({
+            success: false,
+            message: "Item não localizado!"
+        });
 
 
     // Verifica se já existe para esse item/data de validade    
@@ -24,7 +29,11 @@ router.post("/", async (req, res) => {
     const datesItemList = await DatesItemBalance.find(filter)
 
     if (datesItemList.length > 0) 
-        return res.status(404).json({message: "Item/Data de Validade já cadastrado!"})
+//        return res.status(404).json({message: "Item/Data de Validade já cadastrado!"})
+        return res.status(404).json({
+            success: false,
+            message: "Item/Data de Validade já cadastrado!"
+        });
 
     const datesItem = new DatesItemBalance({
             item:           stockBalance.item,
@@ -107,7 +116,12 @@ router.get('/', async(req, res) => {
                                 })
 
     if (datesItemList.length === 0) {
-        return res.status(404).json({message: "Item/Data Validade não encontrado!"})
+//        return res.status(404).json({message: "Item/Data Validade não encontrado!"})
+        return res.status(404).json({
+            success: false,
+            message: "Item/Data Validade não encontrado!"
+        });
+
     }
 
     return res.status(200).send(datesItemList)
@@ -125,7 +139,12 @@ router.get("/:id", async (req, res) => {
 
 
     if (!datesItem) {
-        return res.status(404).json({message: "Item/Data de Validade com Id não encontrado!"})        
+//        return res.status(404).json({message: "Item/Data de Validade com Id não encontrado!"})        
+        return res.status(404).json({
+            success: false,
+            message: "Item/Data de Validade com ID não encontrado!"
+        });
+
     }
 
     return res.status(200).send(datesItem);

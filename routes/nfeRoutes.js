@@ -29,11 +29,21 @@ router.post("/", async(req, res) => {
 
     //Verificar se já existe
     const nfeVerifica = await NFe.find({chave: req.body.chave});
-    if(nfeVerifica.length != 0) return res.status(404).send("Nota Fiscal já cadastrada!");
+    if(nfeVerifica.length != 0) 
+//        return res.status(404).send("Nota Fiscal já cadastrada!");
+        return res.status(404).json({
+            success: false,
+            message: "Nota Fiscal já cadastrada!"
+        });
 
     nfe = await nfe.save();
 
-    if(!nfe) return res.status(400).send("Nota Fiscal não pode ser criada!");
+    if(!nfe) 
+//        return res.status(400).send("Nota Fiscal não pode ser criada!");
+        return res.status(404).json({
+            success: false,
+            message: "Nota Fiscal não pode ser criada!"
+        });
 
     res.send(nfe);
 

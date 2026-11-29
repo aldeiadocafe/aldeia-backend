@@ -34,7 +34,11 @@ router.post("/", async(req, res) => {
     const itemVerifica = await StockBalance.find(filter);
     if(itemVerifica.length > 0 ) {
 
-        return res.status(404).send("Item já cadastrado!");
+//        return res.status(404).send("Item já cadastrado!");
+        return res.status(404).json({
+            success: false,
+            message: "Item já cadastrado!"
+        });
 
     } 
 

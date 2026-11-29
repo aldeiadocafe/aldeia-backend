@@ -9,10 +9,21 @@ const ConversationsItem = require("../models/ConversationsItem");
 router.post("/", async(req, res) => {
 
     const item = await Item.findById(req.body.item);
-    if (!item) return res.status(404).json({message: "Item inválido!"});
+    if (!item) 
+//        return res.status(404).json({message: "Item inválido!"});
+        return res.status(404).json({
+            success: false,
+            message: "Item inválido!"
+        });
 
     const unitConversao = await Unit.findById(req.body.unitConversao);
-    if (!unitConversao) return res.status(404).json({message: "Unidade de Conversão inválida!"});
+    if (!unitConversao) 
+//        return res.status(404).json({message: "Unidade de Conversão inválida!"});
+        return res.status(404).json({
+            success: false,
+            message: "Unidade de Conversão inválida!"
+        });
+
 
     //Verifica se o Item já foi cadastrado
     const { ean } = req.body; // Pega os parâmetros da URL
@@ -20,9 +31,16 @@ router.post("/", async(req, res) => {
     if (ean) { 
 
         const codVerifica = await ConversationsItem.find({ean: ean});
-        if(codVerifica.length != 0) return res.status(404).send("Código EAN já cadastrado!");
+        if(codVerifica.length != 0) 
+//            return res.status(404).send("Código EAN já cadastrado!");
+            return res.status(404).json({
+                success: false,
+                message: "Código EAN já cadastrado!"
+            });
+
 
     }
+
 
     let conversations = new ConversationsItem({
         item:           req.body.item,
@@ -82,7 +100,12 @@ router.get("/:id", async (req, res) => {
                             .populate("unit");
 
     if (!conversation) {
-        res.status(404).json({message: "Item Conversão com Id não encontrado."});        
+//        res.status(404).json({message: "Item Conversão com Id não encontrado."});        
+        return res.status(404).json({
+            success: false,
+            message: "Item Conversão com ID não encontrado"
+        });
+
     };
     res.status(200).send(conversation);
 });

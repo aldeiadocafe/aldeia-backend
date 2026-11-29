@@ -13,7 +13,12 @@ const DatesItemBalance = require("../models/DatesItemBalance")
 router.post("/", async(req, res) => {
 
     const unit = await Unit.findById(req.body.unit);
-    if (!unit) return res.status(404).json({message: "Unidade inválida!"});
+    if (!unit) 
+//        return res.status(404).json({message: "Unidade inválida!"});
+        return res.status(404).json({
+            success: false,
+            message: "Unidade inválida!"
+        });
 
     //Verifica se o Item já foi cadastrado
     const { itCodigo, descricao } = req.body; // Pega os parâmetros da URL
@@ -21,14 +26,24 @@ router.post("/", async(req, res) => {
     if (itCodigo) {
 
         const itCodigoVerifica = await Item.find({"itCodigo": itCodigo.toUpperCase().trim()});    
-        if(itCodigoVerifica.length != 0) return res.status(404).send("Código do Item já cadastrado!");
+        if(itCodigoVerifica.length != 0) 
+//            return res.status(404).send("Código do Item já cadastrado!");
+            return res.status(404).json({
+                success: false,
+                message: "Código do Item já cadastrado!"
+            });
 
     }
 
     if (descricao) {
 
         const descricaoVerifica = await Item.find({"descricao": descricao.toUpperCase().trim()});    
-        if(descricaoVerifica.length != 0) return res.status(404).send("Descrição do Item já cadastrado!");
+        if(descricaoVerifica.length != 0) 
+//            return res.status(404).send("Descrição do Item já cadastrado!");
+            return res.status(404).json({
+                success: false,
+                message: "Descrição do Item já cadastrado!"
+            });
 
     }
 
@@ -214,11 +229,11 @@ router.delete("/:id", async (req, res) => {
     if (!item) return res.status(404).json({message: "Item não encontrado!"});  
 
     //Verifica se o Item está sendo utilizado
-    const stock = await StockBalance.find({item: item._id});
-    if (stock && stock.length > 0) return res.status(404).json({message: "Item utilizado no estoque!"});
+    const stockEmUso = await StockBalance.exists({item: item._id});
+    if (stockEmUso) return res.status(404).json({message: "Item utilizado no estoque!"});
 
-    const dates = await DatesItemBalance.find({item: item._id});
-    if (dates && dates.length > 0) return res.status(404).json({message: "Item com Data Validade utilizado!"});
+    const datesEmUso = await DatesItemBalance.exists({item: item._id});
+    if (datesEmUso) return res.status(404).json({message: "Item com Data Validade utilizado!"});
 
     Item.findByIdAndDelete(req.params.id)
         .then((item) => {
