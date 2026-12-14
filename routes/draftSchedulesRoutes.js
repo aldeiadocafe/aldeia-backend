@@ -175,7 +175,6 @@ router.post("/activateDraft", async(req, res) => {
 
 })
 
-
 // Gravar todos os Eventos
 router.post("/saveDraft", async(req, res) => {
 
@@ -260,6 +259,132 @@ router.post("/saveDraft", async(req, res) => {
         return res.status(200).send(eventosCriados)
 /*
           await session.abortTransaction()
+        return res.status(200).send("teste")
+*/        
+    } catch (error) {
+
+        //Abortar
+        await session.abortTransaction()
+
+        return res.status(404).json({ 
+                success: false,
+                message: 'Erro ao criar Draft de Escala'
+            });
+
+    } finally {
+
+        //Finalizar a sessao
+        session.endSession()
+    }
+
+})
+
+// Criar Nova Escala com base na Regra de Escala
+router.post("/createRule", async(req, res) => {
+
+    //Iniciar session
+    const session = await mongoose.startSession()
+
+    //Iniciar Transacao
+    session.startTransaction()
+
+    try {
+
+        const eventos = req.body
+
+        if (!Array.isArray(eventos)) {
+            return res.status(404).json({ message: 'O corpo da requisição deve ser um array' });
+        }
+
+        // 1. Extrair empresas únicas do array para evitar buscas repetidas
+        const empresasParaVerificar = [...new Set(eventos.map(i => i.empresa))];
+
+        // 2. Verificar no banco de dados se essas empresas existem
+        const empresasExistentes = await Company.find({
+            _id: { $in: empresasParaVerificar }
+            });
+
+        if (empresasExistentes.length !== empresasParaVerificar.length) {
+            return res.status(404).json({
+                message: 'Uma ou mais empresas não são válidas.'
+            });
+        }
+
+        const usersParaVerificar = [...new Set(eventos.map(i => i.usuario))];        
+        const usersExistentes = await User.find({
+            _id: { $in: usersParaVerificar }
+            });
+        if (usersExistentes.length !== usersParaVerificar.length) {
+            return res.status(404).json({
+                message: 'Uma ou mais usuários não são válidas.'
+            });
+        }
+
+        const tiposParaVerificar = [...new Set(eventos.map(i => i.tipoEvento))];
+        const tiposExistentes = await TypeEvent.find({
+            _id: { $in: tiposParaVerificar }
+            });
+        if (tiposExistentes.length !== tiposParaVerificar.length) {            
+            return res.status(404).json({
+                message: 'Uma ou mais tipos de evento não são válidas.'
+            });
+        }
+
+        let scheduleDraftAux = []
+        scheduleDraftAux.push(await DraftSchedule.find())
+        if (!scheduleDraftAux) {
+            scheduleDraftAux.push(await Schedule.find())
+        }
+
+        const scheduleDraft = scheduleDraftAux
+
+        await DraftSchedule.deleteMany({})
+
+        // 1. Cria um Set com chaves únicas de "empresa|usuario|dia" a partir de eventos
+        const chavesEventos = new Set(
+            eventos.map(ev => `${ev.empresa}|${ev.usuario}|${ev.dia}`)
+        )        
+
+        // 2. Filtra a escala removendo itens que possuem a mesma chave em eventos
+        const scheduleFiltrada = scheduleDraft.filter(esc => {
+            const chave = `${esc.empresa}|${esc.usuario}|${esc.dia}`
+            return !chavesEventos.has(chave);
+        })
+
+        // 3. Junta os eventos com a escala já limpa
+        const salvarDados = [...eventos, ...scheduleFiltrada]        
+
+        // Preparar as operações
+        const operations = salvarDados.map(evento => ({
+            updateOne: {
+                filter: { 
+                    empresa:    evento.empresa,
+                    usuario:    evento.usuario,
+                    dia:        evento.dia                    
+                },
+                update: { $setOnInsert: {
+                    empresa:    evento.empresa,
+                    usuario:    evento.usuario,
+                    tipoEvento: evento.tipoEvento,
+                    dia:        evento.dia                    
+                }},
+                upsert: true
+            }
+        }))
+
+        // Executa tudop de uma vez
+        const eventosCreate = await DraftSchedule.bulkWrite(operations, {session})
+
+        // Salvar todas as operações
+        await session.commitTransaction()
+
+        // Carregar Itens criados usando os IDs retornados pelo bulkWrite
+        const upsertedIds = Object.values(eventosCreate.upsertedIds);
+        const eventosCriados = await DraftSchedule.find({ _id: { $in: upsertedIds } });
+
+        return res.status(200).send(eventosCriados)
+/*
+        await session.abortTransaction()
         return res.status(200).send("teste")
 */        
     } catch (error) {

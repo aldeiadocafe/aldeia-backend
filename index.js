@@ -146,6 +146,10 @@ app.use(`${api}/draftSchedules`, draftSchedulesRoutes);
 const versionSchedulesRoutes = require("./routes/versionSchedulesRoutes");
 app.use(`${api}/versionSchedules`, versionSchedulesRoutes);
 
+//Rotas Regra de Escala
+const schedulesRuleRoutes = require("./routes/schedulesRuleRoutes");
+app.use(`${api}/schedulesrule`, schedulesRuleRoutes);
+
 //app.listen(5000, () => {
 app.listen(process.env.PORT, () => {    
     console.log("Servidor rodando na porta " + process.env.PORT); 
