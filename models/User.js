@@ -16,6 +16,7 @@ const userSchema = new mongoose.Schema({
     horarioIntervalo:   [{ type: String}],
     valeTransporte:     { type: Number},
     valeRefeicao:       { type: Number},
+    cartaoOnibus:       { type: String },
     visualizarEscalas:  { type: Boolean},
     dataCriacao:        {type: Date},
     usuarioCriacao:     {
