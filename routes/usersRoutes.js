@@ -27,6 +27,7 @@ router.post("/", async(req, res) => {
         valeTransporte:     req.body.valeTransporte,
         valeRefeicao:       req.body.valeRefeicao,
         cartaoOnibus:       req.body.cartaoOnibus,
+        dataDesligamento:   req.body.dataDesligamento,
         visualizarEscalas:  req.body.visualizarEscalas,
         usuarioCriacao:     req.body.usuarioCriacao,
         dataCriacao:        new Date()
@@ -136,6 +137,7 @@ router.put("/:id", async(req, res) => {
     if (req.body.valeTransporte)    updateData.valeTransporte   = req.body.valeTransporte
     if (req.body.valeRefeicao)      updateData.valeRefeicao     = req.body.valeRefeicao
     if (req.body.cartaoOnibus)      updateData.cartaoOnibus     = req.body.cartaoOnibus
+    if (req.body.dataDesligamento)  updateData.dataDesligamento = req.body.dataDesligamento
     if (req.body.visualizarEscalas) updateData.visualizarEscalas= req.body.visualizarEscalas
     
     if (req.body.senha) {

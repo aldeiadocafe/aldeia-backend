@@ -17,6 +17,7 @@ const userSchema = new mongoose.Schema({
     valeTransporte:     { type: Number},
     valeRefeicao:       { type: Number},
     cartaoOnibus:       { type: String },
+    dataDesligamento:   {type: Date},
     visualizarEscalas:  { type: Boolean},
     dataCriacao:        {type: Date},
     usuarioCriacao:     {
