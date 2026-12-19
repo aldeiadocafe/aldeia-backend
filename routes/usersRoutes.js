@@ -13,6 +13,8 @@ router.post("/", async(req, res) => {
     // 1. Gerar salt e hash (10 é o custo padrão/recomendado)
     const hashedPassword = await bcrypt.hash(req.body.senha, 10);
 
+    const dtDesligamento = new Date(req.body.dataDesligamento).toISOString().split('T')[0]
+
     let user = new User({
         email:              req.body.email.toUpperCase(),
         nome:               req.body.nome.toUpperCase(),
@@ -27,7 +29,7 @@ router.post("/", async(req, res) => {
         valeTransporte:     req.body.valeTransporte,
         valeRefeicao:       req.body.valeRefeicao,
         cartaoOnibus:       req.body.cartaoOnibus,
-        dataDesligamento:   req.body.dataDesligamento,
+        dataDesligamento:   dtDesligamento,
         visualizarEscalas:  req.body.visualizarEscalas,
         usuarioCriacao:     req.body.usuarioCriacao,
         dataCriacao:        new Date()
@@ -125,6 +127,9 @@ router.put("/:id", async(req, res) => {
     updateData.dataAlteracao    = new Date()
     updateData.usuarioAlteracao = req.body.usuarioAlteracao
 
+    const dtDesligamento = new Date(req.body.dataDesligamento).toISOString().split('T')[0]
+
+
     if (req.body.email)             updateData.email            = req.body.email.toUpperCase();
     if (req.body.login)             updateData.login            = req.body.login.toUpperCase();
     if (req.body.nome)              updateData.nome             = req.body.nome.toUpperCase();
@@ -137,7 +142,7 @@ router.put("/:id", async(req, res) => {
     if (req.body.valeTransporte)    updateData.valeTransporte   = req.body.valeTransporte
     if (req.body.valeRefeicao)      updateData.valeRefeicao     = req.body.valeRefeicao
     if (req.body.cartaoOnibus)      updateData.cartaoOnibus     = req.body.cartaoOnibus
-    if (req.body.dataDesligamento)  updateData.dataDesligamento = req.body.dataDesligamento
+    if (dtDesligamento)             updateData.dataDesligamento = dtDesligamento
     if (req.body.visualizarEscalas) updateData.visualizarEscalas= req.body.visualizarEscalas
     
     if (req.body.senha) {
