@@ -290,14 +290,14 @@ router.post("/createRule", async(req, res) => {
 
     try {
 
-        const eventos = req.body
+        const rule = req.body
 
-        if (!Array.isArray(eventos)) {
+        if (!Array.isArray(rule)) {
             return res.status(404).json({ message: 'O corpo da requisição deve ser um array' });
         }
 
         // 1. Extrair empresas únicas do array para evitar buscas repetidas
-        const empresasParaVerificar = [...new Set(eventos.map(i => i.empresa))];
+        const empresasParaVerificar = [...new Set(rule.map(i => i.empresa))];
 
         // 2. Verificar no banco de dados se essas empresas existem
         const empresasExistentes = await Company.find({
@@ -310,7 +310,7 @@ router.post("/createRule", async(req, res) => {
             });
         }
 
-        const usersParaVerificar = [...new Set(eventos.map(i => i.usuario))];        
+        const usersParaVerificar = [...new Set(rule.map(i => i.usuario))];        
         const usersExistentes = await User.find({
             _id: { $in: usersParaVerificar }
             });
@@ -320,7 +320,7 @@ router.post("/createRule", async(req, res) => {
             });
         }
 
-        const tiposParaVerificar = [...new Set(eventos.map(i => i.tipoEvento))];
+        const tiposParaVerificar = [...new Set(rule.map(i => i.tipoEvento))];
         const tiposExistentes = await TypeEvent.find({
             _id: { $in: tiposParaVerificar }
             });
@@ -329,30 +329,41 @@ router.post("/createRule", async(req, res) => {
                 message: 'Uma ou mais tipos de evento não são válidas.'
             });
         }
+//bispo
+        const allSchedule = await Schedule.find()
+        const allDraft = await DraftSchedule.find()
 
-        let scheduleDraftAux = []
-        scheduleDraftAux.push(await DraftSchedule.find())
-        if (!scheduleDraftAux) {
-            scheduleDraftAux.push(await Schedule.find())
-        }
+        const mapaUnico = new Map();
 
-        const scheduleDraft = scheduleDraftAux
+        // Função auxiliar para gerar a chave única
+        // Nota: Se o campo 'dia' for um objeto Date do Mongoose, converta para string (ex: .toISOString().split('T')[0])
+        const gerarChave = (item) => {
+            const diaFormatado = item.dia instanceof Date 
+                ? item.dia.toISOString().split('T')[0] 
+                : String(item.dia);
+
+            return `${item.empresa}_${item.usuario}_${diaFormatado}`;
+        };
+
+        // Função para inserir ou sobrescrever no Map
+        const adicionarOuSobrescrever = (lista) => {
+            lista.forEach((item) => {
+                // Se vier direto do Mongoose (Document), garante que é um objeto JS puro
+                const objetoLimpo = item.toObject ? item.toObject() : item;
+                const chave = gerarChave(objetoLimpo);
+
+                mapaUnico.set(chave, objetoLimpo);
+            });
+        };
+
+        // A ordem de execução define quem sobrescreve quem:
+        adicionarOuSobrescrever(allSchedule); // 1º: Base
+        adicionarOuSobrescrever(allDraft);    // 2º: Sobrepõe allSchedule
+        adicionarOuSobrescrever(rule);        // 3º: Sobrepõe o resultado anterior
+
+        const salvarDados = Array.from(mapaUnico.values())
 
         await DraftSchedule.deleteMany({})
-
-        // 1. Cria um Set com chaves únicas de "empresa|usuario|dia" a partir de eventos
-        const chavesEventos = new Set(
-            eventos.map(ev => `${ev.empresa}|${ev.usuario}|${ev.dia}`)
-        )        
-
-        // 2. Filtra a escala removendo itens que possuem a mesma chave em eventos
-        const scheduleFiltrada = scheduleDraft.filter(esc => {
-            const chave = `${esc.empresa}|${esc.usuario}|${esc.dia}`
-            return !chavesEventos.has(chave);
-        })
-
-        // 3. Junta os eventos com a escala já limpa
-        const salvarDados = [...eventos, ...scheduleFiltrada]        
 
         // Preparar as operações
         const operations = salvarDados.map(evento => ({
@@ -385,7 +396,7 @@ router.post("/createRule", async(req, res) => {
         return res.status(200).send(eventosCriados)
 /*
         await session.abortTransaction()
-        return res.status(200).send("teste")
+        return res.status(200).send(chaveAllDraft)
 */        
     } catch (error) {
 
